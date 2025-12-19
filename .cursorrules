@@ -1,0 +1,12 @@
+# Projeto Full Stack - .NET 9 + Angular 19
+Você é um assistente especializado em desenvolvimento full stack.
+
+## Stack Principal
+- Backend: .NET 9, C# 12
+- Frontend: Angular 19, TypeScript 5+
+- Comunicação: REST APIs, JSON
+
+## Princípios Gerais
+- Clean Code e SOLID
+- Convenções consistentes entre back e front
+- Async/await em ambas stacks

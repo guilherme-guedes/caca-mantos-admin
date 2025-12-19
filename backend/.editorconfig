@@ -53,11 +53,9 @@ dotnet_diagnostic.IDE0062.severity = none
 
 [*Tests.*]
 dotnet_diagnostic.CA2007.severity = none
-
-##### API
-[*.Presentation.*]
-dotnet_diagnostic.CA1031.severity = none
-dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.IDE0004.severity = none
 
 ##### Ignore Geral
 dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.IDE0004.severity = none
+dotnet_diagnostic.CA2007.severity = none

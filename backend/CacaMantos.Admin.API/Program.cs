@@ -8,6 +8,7 @@ using CacaMantos.Admin.API.Infra.Data.Helper;
 using CacaMantos.Admin.API.Infra.Data.Mapping.Entities;
 using CacaMantos.Admin.API.Infra.Data.Repositories;
 using CacaMantos.Admin.API.Presentation.Middlewares;
+using FastEndpoints;
 using Mapster;
 
 using MapsterMapper;
@@ -41,7 +42,7 @@ namespace CacaMantos.Admin.API
                     options.AddPolicy(name: "Dev", builder => builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
                 });
 
-                builder.Services.AddControllers();
+                builder.Services.AddFastEndpoints();
 
                 var app = builder.Build();
 
@@ -57,7 +58,7 @@ namespace CacaMantos.Admin.API
                 app.UseRouting();
                 app.UseHttpMetrics();
 
-                app.MapControllers();
+                app.UseFastEndpoints();
 
 
                 app.MapMetrics();
@@ -94,7 +95,7 @@ namespace CacaMantos.Admin.API
         {
             builder.Services.AddMapster();
             builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
-            builder.Services.AddScoped<IMapper, ServiceMapper>();
+            builder.Services.AddScoped<MapsterMapper.IMapper, MapsterMapper.ServiceMapper>();
         }
 
         private static void RegistrarAplicacao(WebApplicationBuilder builder)

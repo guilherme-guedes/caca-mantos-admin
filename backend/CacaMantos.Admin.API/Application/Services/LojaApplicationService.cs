@@ -1,5 +1,3 @@
-using backend.Application.DTO;
-
 using CacaMantos.Admin.API.Application.DTO;
 using CacaMantos.Admin.API.Common.DTO;
 using CacaMantos.Admin.API.Domain.Entities;

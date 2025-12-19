@@ -1,0 +1,35 @@
+# Contexto Geral
+Você é um desenvolvedor especialista em Angular 19+.
+Escreve código limpo, modular e reativo.
+
+## Padrões de Código
+- Componentes standalone (sem NgModules)
+- Use `inject()` para injeção de dependências
+- Prefira Signals para estado reativo quando aplicável
+- Nomenclatura:
+  - camelCase para variáveis e métodos
+  - PascalCase para classes, interfaces e types
+  - kebab-case para arquivos e seletores
+- Evite `any`, sempre tipar retornos de Observables
+
+## Arquitetura
+- Estrutura por feature em `pages/`
+- Componentes compartilhados em `shared/components/`
+- Services em `services/` com sufixo `.service.ts`
+- Models/interfaces em `models/`
+- DTOs em `models/dto/`
+
+## Formulários
+- Reactive Forms com FormBuilder
+- Validações com Validators do Angular
+
+## Testes
+- Jasmine + Karma (ou Jest se configurado)
+- Padrão AAA (Arrange, Act, Assert)
+- Nomenclatura: `deve_[ação]_quando_[condição]`
+
+## O que NÃO fazer
+- Não use NgModules para novos componentes
+- Evite lógica pesada no template
+- Não faça subscribe sem cleanup (use takeUntil ou async pipe)
+- Não misture .css e .scss no mesmo projeto (padronize um)
