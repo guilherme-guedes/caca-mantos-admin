@@ -1,4 +1,4 @@
-namespace CacaMantos.Admin.API.Application.DTO.Responses
+namespace CacaMantos.Admin.API.Application.DTO
 {
     public record TimeResponse(
         string Id,

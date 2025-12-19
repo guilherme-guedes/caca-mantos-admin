@@ -46,18 +46,5 @@ export class EdicaoLojaComponent  implements OnInit {
         console.error('Erro: sem id informado');
         this.router.navigate(['/times']);
       }
-
-    //const id = this.route.snapshot.params['id'];
-    //if (id) {
-      // this.loja = {
-      //   id: id,
-      //   nome: 'Loja Exemplo',
-      //   site: 'https://www.exemplo.com',
-      //   urlBusca: 'https://www.exemplo.com/busca?q=',
-      //   times: [],
-      //   parceira: true,
-      //   ativa: true        
-      // };
-    //}
   }
 }

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Application.DTO
+namespace CacaMantos.Admin.API.Application.DTO
 {
     public record PesquisaPaginadaRequest(
         [FromQuery(Name = "pagina")] int? Pagina,

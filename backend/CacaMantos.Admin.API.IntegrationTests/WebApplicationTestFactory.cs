@@ -29,7 +29,7 @@ namespace CacaMantos.Admin.API.IntegrationTests
                     var db = scope.ServiceProvider.GetRequiredService<ContextoBanco>();
                     db.Database.EnsureCreated();
 
-                    InicializarDados(db).GetAwaiter().GetResult();
+                    Task.WaitAll(InicializarDados(db));
                 }
             });
 
