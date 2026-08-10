@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface ListItem {
@@ -24,7 +24,7 @@ export interface ListItem {
     }
   ]
 })
-export class InputListItemComponent implements ControlValueAccessor {
+export class InputListItemComponent implements ControlValueAccessor, OnChanges {
   @Input() label: string = '';
   @Input() pluralLabel: string = '';
   @Input() placeholder: string = 'Selecione um item';
@@ -33,10 +33,16 @@ export class InputListItemComponent implements ControlValueAccessor {
   @Input() showEmptyAlert: boolean = true;
   
   selectedItems: ListItem[] = [];
-  selectedItemId: string = '';  
+  selectedItemId: string = '';
+  private valorPendente: (number | string | ListItem)[] = [];
   
   private onChange = (value: (number | string)[]) => {};
   private onTouched = () => {};
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['allItems'])
+      this.resolverItensSelecionados();
+  }
 
   get availableItems(): ListItem[] {
     const selectedIds = this.selectedItems.map(r => r.id.toString());
@@ -59,28 +65,18 @@ export class InputListItemComponent implements ControlValueAccessor {
     if (selectedItem) {
       this.selectedItems.push(selectedItem);
       this.selectedItemId = '';
-      
-      const ids = this.selectedItems.map(r => r.id);
-      this.onChange(ids);
-      this.onTouched();
+      this.emitir();
     }
   }
   
   removeItem(index: number): void {
     this.selectedItems.splice(index, 1);
-    const ids = this.selectedItems.map(r => r.id);
-    this.onChange(ids);
-    this.onTouched();
+    this.emitir();
   }
   
-  // ControlValueAccessor
-  writeValue(value: (number | string)[]): void {
-    if (value && Array.isArray(value)) {
-      this.selectedItems = value
-                            .map(id => this.allItems.find(item => item.id.toString() === id.toString()))
-                            .filter(item => item !== undefined) as ListItem[];
-    } else
-        this.selectedItems = [];    
+  writeValue(value: (number | string | ListItem)[]): void {
+    this.valorPendente = value ?? [];
+    this.resolverItensSelecionados();
   }
   
   registerOnChange(fn: (value: (number | string)[]) => void): void {
@@ -89,5 +85,29 @@ export class InputListItemComponent implements ControlValueAccessor {
   
   registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
+  }
+
+  private resolverItensSelecionados(): void {
+    if (!this.valorPendente?.length || !this.allItems.length) {
+      if (!this.valorPendente?.length) this.selectedItems = [];
+      return;
+    }
+
+    this.selectedItems = this.valorPendente
+      .map(valor => {
+        const id = typeof valor === 'object' && valor !== null && 'id' in valor
+          ? valor.id
+          : typeof valor === 'object' && valor !== null && 'identificador' in valor
+            ? (valor as ListItem).id
+            : valor;
+        return this.allItems.find(item => item.id.toString() === id.toString());
+      })
+      .filter(item => item !== undefined) as ListItem[];
+  }
+
+  private emitir(): void {
+    const ids = this.selectedItems.map(r => r.id);
+    this.onChange(ids);
+    this.onTouched();
   }
 }

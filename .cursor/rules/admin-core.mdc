@@ -1,0 +1,38 @@
+---
+description: Domínio e persistência compartilhados entre projetos do admin
+globs: backend/CacaMantos.Admin.Core/**
+alwaysApply: false
+---
+
+# Admin Core
+Biblioteca compartilhada: entidades de domínio + `ContextoBanco` + mappings EF.
+
+## Stack
+.NET 9 · class library · EF Core · Npgsql
+
+## Conteúdo
+```
+Dominio/
+  Entidades/   Loja, Time, Template, TemplateLoja, Usuario, OutboxAlteracao
+  VOs/         Seletor
+  Enums/       TipoSeletor
+  Pesquisas/   PesquisaPaginada*
+Infra/
+  ContextoBanco.cs
+  Mapping/     Time, Loja, Template, TemplateLoja, OutboxAlteracao
+```
+
+## Princípios
+- POCOs com get/set; VOs como `record`; `Nullable` enable
+- Factories de outbox em `OutboxAlteracao` (`ParaLojaSalva`, `ParaTimeSalvo`, `ParaTemplateSalvo`)
+- Serialização JSON com `ReferenceHandler.IgnoreCycles`
+- Tipos de evento: `loja.salva`, `time.salvo`, `template.salvo`
+- Um único `ContextoBanco` e mappings reutilizados por API e Outbox
+- Schema default: `admin`
+- EF via `IEntityTypeConfiguration<T>` + `ApplyConfigurationsFromAssembly`
+
+## Proibido
+- RabbitMQ client, HTTP, hosted services
+- Nomes de exchange/fila/binding
+- Usuários/senhas hardcoded
+- Referência a API, Outbox ou testes

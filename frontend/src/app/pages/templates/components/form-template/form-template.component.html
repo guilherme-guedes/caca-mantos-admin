@@ -1,0 +1,31 @@
+<div class="card shadow">
+  <div class="card-body p-4">
+    <h5 class="card-title text-center mb-4">{{ titulo }}</h5>
+    <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+      <div class="form-group mt-3 mb-2">
+        <label for="nome" class="form-label">Nome</label>
+        <input type="text" class="form-control" id="nome" formControlName="nome"
+          [class.is-invalid]="formGroup.get('nome')?.invalid && formGroup.get('nome')?.touched">
+        <div class="invalid-feedback" *ngIf="formGroup.get('nome')?.invalid && formGroup.get('nome')?.touched">
+          <small *ngIf="formGroup.get('nome')?.errors?.['required']">Nome é obrigatório</small>
+        </div>
+      </div>
+
+      <app-input-seletor-list label="Seletores paginação" formControlName="seletoresPaginacao"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores grupo produtos" formControlName="seletoresGrupoProdutos"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores título" formControlName="seletoresTitulo"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores URL" formControlName="seletoresUrl"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores imagem" formControlName="seletoresImagem"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores preço" formControlName="seletoresPreco"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores produto indisponível" formControlName="seletoresProdutoIndisponivel"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores sem resultados" formControlName="seletoresSemResultados"></app-input-seletor-list>
+      <app-input-seletor-list label="Seletores sem próxima página" formControlName="seletoresSemProximaPagina"></app-input-seletor-list>
+
+      <div class="form-group mt-4 mb-4 text-end">
+        <button type="submit" class="btn btn-primary" [disabled]="salvando">
+          <i class="fas fa-save me-2"></i>{{ salvando ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

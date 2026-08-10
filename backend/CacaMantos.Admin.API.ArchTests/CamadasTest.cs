@@ -11,45 +11,45 @@ public class CamadasTest
     private static readonly Architecture Architecture = new ArchLoader().LoadAssemblies(typeof(Program).Assembly).Build();
 
     [Fact]
-    public void CamadaAplicacao_NaoPodemChamar_CamadaApresentacao()
+    public void CamadaDominio_NaoPodemChamar_CamadaFeatures()
     {
         var rule = Classes()
             .That()
-            .ResideInNamespace("CacaMantos.Admin.API.Application.*")
+            .ResideInNamespaceMatching("CacaMantos.Admin.API.Dominio.*")
             .Should()
             .NotDependOnAny(Classes()
                 .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Presentation.*"))
+                .ResideInNamespaceMatching("CacaMantos.Admin.API.Features.*"))
             .WithoutRequiringPositiveResults();
 
         rule.Check(Architecture);
     }
 
     [Fact]
-    public void CamadaDominio_NaoPodemChamar_CamadaApresentacao()
+    public void CamadaDominio_NaoPodemChamar_CamadaInfra()
     {
         var rule = Classes()
             .That()
-            .ResideInNamespace("CacaMantos.Admin.API.Domain.*")
+            .ResideInNamespaceMatching("CacaMantos.Admin.API.Dominio.*")
             .Should()
             .NotDependOnAny(Classes()
                 .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Presentation.*"))
+                .ResideInNamespaceMatching("CacaMantos.Admin.API.Infra.*"))
             .WithoutRequiringPositiveResults();
 
         rule.Check(Architecture);
     }
 
     [Fact]
-    public void CamadaInfra_NaoPodemChamar_CamadaApresentacao()
+    public void CamadaInfra_NaoPodemChamar_CamadaFeatures()
     {
         var rule = Classes()
             .That()
-            .ResideInNamespace("CacaMantos.Admin.API.Infra.*")
+            .ResideInNamespaceMatching("CacaMantos.Admin.API.Infra.*")
             .Should()
             .NotDependOnAny(Classes()
                 .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Presentation.*"))
+                .ResideInNamespaceMatching("CacaMantos.Admin.API.Features.*"))
             .WithoutRequiringPositiveResults();
 
         rule.Check(Architecture);

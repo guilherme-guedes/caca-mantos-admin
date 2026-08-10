@@ -1,11 +1,11 @@
 <div class="card shadow">
     <div class="card-body p-4">
-        <h5 class="card-title text-center mb-4">Nova loja</h5>
+        <h5 class="card-title text-center mb-4">{{ titulo }}</h5>
         <div class="form-container">        
-            <form [formGroup]="formGroup" (ngSubmit)="onSubmit($event)">
+            <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
                 <div class="form-group mt-3 mb-2">
                     <label for="nome" class="form-label">Nome</label>
-                    <input type="text" class="form-control" id="nome" formControlName="nome" placeholder="Nome de apresentação do time"
+                    <input type="text" class="form-control" id="nome" formControlName="nome" placeholder="Nome de apresentação da loja"
                         [class.is-invalid]="formGroup.get('nome')?.invalid && formGroup.get('nome')?.touched">
                     
                     <div class="invalid-feedback" *ngIf="formGroup.get('nome')?.invalid && formGroup.get('nome')?.touched">
@@ -14,21 +14,13 @@
                     </div>
                 </div>
                 <div class="form-group mt-3 mb-2">
-                    <label for="site" class="form-label">Site</label>
-                    <input type="text" class="form-control" id="site" formControlName="site" placeholder="Url do site">
-                    
-                    <div class="invalid-feedback" *ngIf="formGroup.get('site')?.invalid && formGroup.get('site')?.touched">
-                        <small *ngIf="formGroup.get('site')?.errors?.['required']">Site é obrigatório</small>
-                        <small *ngIf="formGroup.get('site')?.errors?.['minlength']">Site deve ter pelo menos 12 caracteres</small>
-                    </div>
-                </div>
-                <div class="form-group mt-3 mb-2">
-                    <label for="urlBusca" class="form-label">Nome de busca</label>
-                    <input type="text" class="form-control" id="urlBusca" formControlName="urlBusca" placeholder="Nome para busca nos sites">
-                    
-                    <div class="invalid-feedback" *ngIf="formGroup.get('urlBusca')?.invalid && formGroup.get('urlBusca')?.touched">
-                        <small *ngIf="formGroup.get('urlBusca')?.errors?.['required']">Url de busca é obrigatório</small>
-                        <small *ngIf="formGroup.get('urlBusca')?.errors?.['minlength']">Url de busca deve ter pelo menos 12 caracteres</small>
+                    <label for="identificador" class="form-label">Identificador</label>
+                    <input type="text" class="form-control" id="identificador" formControlName="identificador" placeholder="Identificador único (ex: memorias-do-esporte)"
+                        [class.is-invalid]="formGroup.get('identificador')?.invalid && formGroup.get('identificador')?.touched">
+
+                    <div class="invalid-feedback" *ngIf="formGroup.get('identificador')?.invalid && formGroup.get('identificador')?.touched">
+                        <small *ngIf="formGroup.get('identificador')?.errors?.['required']">Identificador é obrigatório</small>
+                        <small *ngIf="formGroup.get('identificador')?.errors?.['minlength']">Identificador deve ter pelo menos 3 caracteres</small>
                     </div>
                 </div>
                 
@@ -44,13 +36,20 @@
                 </div>
                 
                 <div class="form-group mt-3 mb-2">                                
-                    <app-input-list-item label="time" pluralLabel="Times" formControlName="times" [maxItems]="100" [showEmptyAlert]="false">
+                    <app-input-list-item label="time" pluralLabel="Times" formControlName="times" [allItems]="opcoesTimes" [maxItems]="100" [showEmptyAlert]="false">
                     </app-input-list-item>
                 </div>
 
-                <div class="form-group mt-6 mb-4 text-end">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-2"></i>Salvar
+                <div class="form-group mt-3 mb-2">
+                    <app-input-template-loja-list formControlName="templates" [opcoesTemplates]="opcoesTemplates"></app-input-template-loja-list>
+                </div>
+
+                <div class="form-group mt-6 mb-4 d-flex justify-content-between">
+                    <button type="button" class="btn btn-secondary" (click)="onCancelar()" [disabled]="salvando">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="salvando">
+                        <i class="fas fa-save me-2"></i>{{ salvando ? 'Salvando...' : 'Salvar' }}
                     </button>
                 </div>
             </form>

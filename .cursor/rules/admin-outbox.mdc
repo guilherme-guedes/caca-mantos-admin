@@ -1,0 +1,44 @@
+---
+description: Arquitetura e estrutura do worker de outbox e projetor cache
+globs: backend/CacaMantos.Admin.Outbox/**
+alwaysApply: false
+---
+
+# Outbox Admin
+Um host com serviços independentes (classes/BackgroundService), segmentados em `Produtor/` e `Consumidor/`.
+
+## Serviços
+| Pasta | HostedService | Papel |
+|-------|---------------|-------|
+| `Produtor/` | `PublicadorOutboxWorker`, `PublicadorRabbitMq` | Poll outbox → publica exchange |
+| `Consumidor/` | `ConsumidorCacheWorker` | Consome fila → projeta Redis |
+
+Cada lado tem sua própria estrutura (`Aplicacao/`, `Config/`, `Infra/`, `Workers/`). Sem reuso cruzado.
+
+## Persistência
+- Usa `ContextoBanco` do `CacaMantos.Admin.Core` (sem DbContext próprio)
+- Mappings de Loja, Template, TemplateLoja, OutboxAlteracao etc. ficam no Core
+- Produtor e consumidor leem/escrevem via o mesmo contexto compartilhado
+
+## Config
+- Segredos, conexões e topologia RabbitMQ só em `appsettings.Local.json` / env / secrets (não no `appsettings.json`)
+- `ConnectionStrings`, `Outbox` — Produtor
+- `RabbitMq:Publicador` — conexão + `Exchange` + `Dlx`
+- `RabbitMq:ConsumidorCache` — conexão + `Fila` + `RetryExchange` + `RoutingKeyRetry` + `MaxTentativas`
+- Novos consumidores: seção própria `RabbitMq:Consumidor{Nome}` + options + worker
+- `Redis` — Consumidor cache
+
+Env: `RabbitMq__Publicador__*`, `RabbitMq__ConsumidorCache__*`, `Redis__ConnectionString`
+
+## Mensageria
+- Publicador declara só a exchange e a dlx de `RabbitMq:Publicador`
+- Consumidor não declara exchange (sem permissão); consome `RabbitMq:ConsumidorCache:Fila`
+- Retry: publica em `cacamantos.retry` com RK do consumidor; TTL 30s / 60s / 5m; esgotadas → NACK → `cacamantos.dlx`
+- Credenciais e topologia nunca no Core
+
+## Proibido
+- DbContext ou mappings EF no Outbox (usar Core)
+- Novo projeto worker por serviço
+- URI monolítica no appsettings (usar Host/Port/Usuario/Senha)
+- Misturar conexão de publicador e consumidor
+- Compartilhar classes entre `Produtor` e `Consumidor`

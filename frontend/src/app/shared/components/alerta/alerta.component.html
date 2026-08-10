@@ -1,0 +1,31 @@
+<ng-container *ngIf="alertaService.estado$ | async as alerta">
+  <div class="alerta-backdrop" *ngIf="alerta.visivel" (click)="fechar()">
+    <div
+      class="alerta-janela"
+      [class.alerta-erro]="alerta.tipo === 'erro'"
+      [class.alerta-sucesso]="alerta.tipo === 'sucesso'"
+      role="alertdialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()">
+      <div class="alerta-cabecalho">
+        <i class="fa-solid" [class.fa-circle-exclamation]="alerta.tipo === 'erro'" [class.fa-circle-check]="alerta.tipo === 'sucesso'"></i>
+        <h5>{{ alerta.titulo }}</h5>
+        <button type="button" class="btn-fechar" aria-label="Fechar" (click)="fechar()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="alerta-corpo">
+        <p>{{ alerta.mensagem }}</p>
+      </div>
+      <div class="alerta-rodape" *ngIf="alerta.tipo === 'erro'">
+        <button type="button" class="btn btn-primary" (click)="fechar()">Fechar</button>
+      </div>
+      <div class="alerta-barra" *ngIf="alerta.tipo === 'sucesso'">
+        <div
+          *ngFor="let _ of [alerta.id]"
+          class="alerta-barra-progresso"
+          [style.animation-duration.ms]="alertaService.duracaoSucessoMs"></div>
+      </div>
+    </div>
+  </div>
+</ng-container>

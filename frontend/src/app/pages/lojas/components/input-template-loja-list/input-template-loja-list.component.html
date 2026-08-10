@@ -1,0 +1,47 @@
+<div class="list-container">
+  <label class="form-label">Templates da loja</label>
+
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+      <label class="form-label">Template</label>
+      <select class="form-select" [(ngModel)]="idTemplate" [ngModelOptions]="{standalone: true}">
+        <option [ngValue]="0">Selecione</option>
+        <option *ngFor="let item of opcoesTemplates" [ngValue]="item.id">{{ item.name }}</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Site</label>
+      <input type="text" class="form-control" [(ngModel)]="site" [ngModelOptions]="{standalone: true}" placeholder="https://...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">URL busca time</label>
+      <input type="text" class="form-control" [(ngModel)]="urlBuscaTime" [ngModelOptions]="{standalone: true}" placeholder="https://...">
+    </div>
+    <div class="col-md-1">
+      <label class="form-label">Versão</label>
+      <input type="number" class="form-control" [(ngModel)]="versao" [ngModelOptions]="{standalone: true}" min="1">
+    </div>
+    <div class="col-md-2 switch-col">
+      <label class="form-label" for="switchTemplateAtivo">Ativo</label>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="switchTemplateAtivo" [(ngModel)]="ativo" [ngModelOptions]="{standalone: true}">
+      </div>
+    </div>
+    <div class="col-md-1">
+      <button type="button" class="btn btn-outline-primary w-100" (click)="adicionar()" [disabled]="!idTemplate || !site.trim() || !urlBuscaTime.trim()">
+        <i class="fas fa-plus"></i>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="itens.length > 0" class="list">
+    <div *ngFor="let item of itens; let i = index" class="badge bg-secondary d-flex align-items-center justify-content-between mb-2 p-2 w-100">
+      <span>{{ nomeTemplate(item.idTemplate) }} — {{ item.site }} (v{{ item.versao }})</span>
+      <button type="button" class="btn-close btn-close-white" (click)="remover(i)" aria-label="Remover"></button>
+    </div>
+  </div>
+
+  <div *ngIf="itens.length === 0" class="microcopy">
+    <small>Nenhum template adicionado</small>
+  </div>
+</div>

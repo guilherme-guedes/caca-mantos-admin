@@ -2,9 +2,9 @@
     <label *ngIf="label" class="form-label">{{ pluralLabel | titlecase }}</label>
     
     <div class="input-group">
-        <select class="form-select" [ngClass]="['form-select', (availableItems.length == 0 || !selectedItemId ? 'placeholder' : '')]" name="opcoes" [(ngModel)]="selectedItemId" [disabled]="availableItems.length === 0"> 
-            <option class="placeholder" value="">{{ placeholder }}</option>
-            <option *ngFor="let item of availableItems" [value]="item.id"> {{ item.name }}</option>
+        <select class="form-select" [class.select-vazio]="!selectedItemId && availableItems.length > 0" name="opcoes" [(ngModel)]="selectedItemId" [disabled]="availableItems.length === 0">
+            <option value="">{{ placeholder }}</option>
+            <option *ngFor="let item of availableItems" [value]="item.id">{{ item.name }}</option>
         </select>
         <button class="btn btn-outline-primary" type="button" (click)="addItem()" [disabled]="!selectedItemId">
             <i class="fas fa-plus"></i> Adicionar

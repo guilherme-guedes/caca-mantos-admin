@@ -4,15 +4,16 @@ import { finalize, Subject, takeUntil } from 'rxjs';
 import { IColunaTabela, TabelaDinamicaComponent } from '../../../shared/components/tabela-dinamica/tabela-dinamica.component';
 import { Time } from '../../../models/time';
 import { Router } from '@angular/router';
-import { TimeTableService } from '../../../services/time-table.service';
-import { TimeService } from '../../../services/time.service';
-import { TimeMapperService } from '../../../services/time-mapper.service';
-import { PaginaMapperService } from '../../../services/pagina-mapper.service';
+import { TimeTableService } from '../../../services/tables/time-table.service';
+import { TimeService } from '../../../services/api/time.service';
+import { TimeMapperService } from '../../../services/mappers/time-mapper.service';
+import { PaginaMapperService } from '../../../services/mappers/pagina-mapper.service';
 import { FiltroTime } from '../../../models/dto/filtro-time';
 import { PaginacaoComponent } from "../../../shared/components/paginacao/paginacao.component";
 import { Pagina } from '../../../models/dto/pagina';
 import { SwitchThreeStatesComponent } from '../../../shared/components/switch-three-states/switch-three-states.component';
 import { NullableBool } from '../../../shared/components/switch-three-states/switch-three-states.types';
+import { AlertaService } from '../../../services/alerta.service';
 
 @Component({
   selector: 'app-listagem-times',
@@ -34,7 +35,8 @@ export class ListagemTimesComponent implements OnInit, OnDestroy{
               private readonly tableService: TimeTableService,
               private readonly timeService: TimeService,
               private readonly mapperTime: TimeMapperService,
-              private readonly mapperPagina: PaginaMapperService) {
+              private readonly mapperPagina: PaginaMapperService,
+              private readonly alerta: AlertaService) {
       this.carregando = true;
       this.camposTimes = [];
       this.times = [];
@@ -72,9 +74,7 @@ export class ListagemTimesComponent implements OnInit, OnDestroy{
             this.paginacao =  this.mapperPagina.paraModelosPaginados(dadosPaginaLojas, this.mapperTime.paraModelos);
             this.times = this.paginacao.itens;
           },
-          error: (error) => {
-            console.log("Erro: " + error);
-          }
+          error: error => this.alerta.exibirErroHttp(error)
         });
   }
 
@@ -92,10 +92,16 @@ export class ListagemTimesComponent implements OnInit, OnDestroy{
   }
   
   removerTime(time: Time) {
-    if (confirm(`Deseja realmente excluir o time ${time.nome}?`)) {
-      this.times = this.times.filter(t => t.id !== time.id);
-      console.log('Atualizar lista e remover no back');
-    }
+    if (!confirm(`Deseja realmente excluir o time ${time.nome}?`)) return;
+    this.timeService.deletar(time.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.alerta.exibirSucesso(`Time "${time.nome}" excluído com sucesso.`);
+          this.consultarTimes(this.paginacao.paginaAtual || 1);
+        },
+        error: error => this.alerta.exibirErroHttp(error)
+      });
   }
 
   onPageChanged(pagina: number){

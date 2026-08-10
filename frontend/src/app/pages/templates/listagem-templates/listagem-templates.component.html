@@ -1,0 +1,21 @@
+<div class="container">
+  <div class="row justify-content-center mt-8 mb-8">
+    <div class="col-md-12 col-lg-10">
+      <div class="card shadow">
+        <div class="card-body p-4">
+          <h5 class="card-title text-center mb-4">Templates</h5>
+          <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+            <app-tabela-dinamica [registros]="templates" [colunas]="campos" [flutuante]="false"
+              (edicaoClicked)="editar($event)"
+              (remocaoClicked)="remover($event)"
+              (adicicaoClicked)="adicionar()">
+            </app-tabela-dinamica>
+          </form>
+          <app-paginacao [paginaAtual]="paginacao.paginaAtual" [tamanhoPagina]="paginacao.itensPorPagina" [totalRegistros]="paginacao.quantidadeTotal"
+            (paginaAlterada)="onPageChanged($event)">
+          </app-paginacao>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

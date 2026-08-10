@@ -1,0 +1,67 @@
+---
+description: Arquitetura e estrutura do projeto backend
+globs: backend/CacaMantos.Admin.API/**
+alwaysApply: false
+---
+
+# Backend
+API para o painel administrativo
+
+## Stack
+.NET 9 · ASP.NET Core Minimal APIs · EF Core · Serilog · Prometheus · Docker
+
+## Arquitetura
+Vertical Slice pragmático para admin CRUD.
+
+- Handler = orquestrador do use case (validação + `ContextoBanco` + response)
+- Entidades em `CacaMantos.Admin.Core`; mapeadas diretamente pelo EF (sem models de infra nem repositórios)
+- Domínio leve: POCOs com get/set + VOs `record`; validação no handler
+
+## Princípios
+- `internal sealed` + primary constructor para DI
+- `public` apenas para contratos e DTOs (`record`)
+- `IList<T>` em requests; `ReadOnlyCollection<T>` em responses
+- Mapeamento manual via extensions no `*Response.cs` do módulo
+- `[FromQuery]` nos DTOs de query (com `[AsParameters]` no endpoint)
+- Tipagem explícita (evitar `var`)
+
+## Persistência
+- Handler usa `ContextoBanco` do Core direto
+- Mappings EF em `CacaMantos.Admin.Core/Infra/Mapping`
+- Schema default: `admin`
+- Outbox: gravar `OutboxAlteracao` na mesma transação do use case (cadastro/edição)
+
+## Estrutura de Pastas
+```
+Features/[Modulo]/[UseCase]/
+  [UseCase].Endpoint.cs
+  [UseCase].Handler.cs
+  [UseCase].Request.cs
+  [UseCase].Response.cs   (só se response for exclusivo do use case)
+Features/[Modulo]/
+  RouteConsts.cs
+  [Modulo]Response.cs     (response + mapping compartilhados do módulo)
+Common/
+Middlewares/
+```
+
+Namespace: `CacaMantos.Admin.API.Features.{Modulo}.{UseCase}`  
+Compartilhados do módulo: `CacaMantos.Admin.API.Features.{Modulo}`
+
+## Nomenclatura
+- Módulo no plural: `Lojas`, `Times`, `Templates`
+- Use case = pasta + prefixo dos arquivos: `CriarLoja`, `ObterTime`
+- Entidades de domínio no singular (`Loja`, `Time`, `Template`) — o plural do módulo evita conflito de nomes
+
+## DI
+- Handlers como `Scoped`
+- `RegisterApiEndpointsFromAssemblyContaining` para endpoints
+- `AddDbContext<ContextoBanco>`
+
+## Proibido
+- AutoMapper, MediatR ou similares
+- Repositórios sem necessidade real
+- Models EF espelhando entidades de domínio
+- `[FromServices]`
+- Classes God/Managers genéricas
+- Publicar diretamente no RabbitMQ (usar outbox)

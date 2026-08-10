@@ -1,7 +1,7 @@
 using ArchUnitNET.Domain;
 using ArchUnitNET.Loader;
 using ArchUnitNET.xUnit;
-
+using CacaMantos.Admin.API.Common.Endpoints;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace CacaMantos.Admin.API.ArchTests
@@ -31,33 +31,20 @@ namespace CacaMantos.Admin.API.ArchTests
                 .Should()
                 .HaveNameContaining("Abstract")
                 .OrShould()
-                .HaveNameContaining("Base");
+                .HaveNameContaining("Base")
+                .WithoutRequiringPositiveResults();
 
             rule.Check(Architecture);
         }
 
         [Fact]
-        public void Controladores_DevemTerSufixo()
+        public void Endpoints_DevemTerSufixo()
         {
             var rule = Classes()
                 .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Presentation.Controllers")
+                .AreAssignableTo(typeof(IApiEndpoint))
                 .Should()
-                .HaveNameEndingWith("Controller");
-
-            rule.Check(Architecture);
-        }
-
-        [Fact]
-        public void Repositorios_DevemTerSufixo()
-        {
-            var rule = Classes()
-                .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Infra.Data.Repositories")
-                .Or()
-                .ResideInNamespace("CacaMantos.Admin.API.Domain.Repositories")
-                .Should()
-                .HaveNameEndingWith("Repository");
+                .HaveNameEndingWith("Endpoint");
 
             rule.Check(Architecture);
         }

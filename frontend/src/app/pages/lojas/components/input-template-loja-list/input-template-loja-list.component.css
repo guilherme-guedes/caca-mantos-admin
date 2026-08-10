@@ -1,0 +1,16 @@
+.list-container .badge {
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.switch-col .form-switch {
+  padding-left: 2.5em;
+  min-height: calc(1.5em + 0.75rem + 2px);
+  display: flex;
+  align-items: center;
+}
+
+.switch-col .form-check-input {
+  margin-top: 0;
+  flex-shrink: 0;
+}

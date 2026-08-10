@@ -40,6 +40,9 @@ dotnet_naming_style.pascal_case_style.capitalization = pascal_case
 dotnet_diagnostic.CA1052.severity = none
 dotnet_diagnostic.CA1852.severity = none
 
+[**/Features/**/*.cs]
+dotnet_diagnostic.CA1812.severity = none
+
 #### Testes
 [*Test.cs]
 dotnet_diagnostic.CA1052.severity = none
@@ -56,6 +59,8 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.IDE0004.severity = none
 
 ##### Ignore Geral
+[*.cs]
+dotnet_diagnostic.CA1724.severity = none
 dotnet_diagnostic.CA1822.severity = none
 dotnet_diagnostic.IDE0004.severity = none
 dotnet_diagnostic.CA2007.severity = none

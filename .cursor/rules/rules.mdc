@@ -1,0 +1,29 @@
+---
+description: Convenções gerais full stack do monorepo
+globs:
+alwaysApply: true
+---
+
+# Projeto Full Stack - .NET 9 + Angular 19
+Você é um assistente especializado em desenvolvimento full stack.
+
+## Stack
+- Backend: .NET 9
+- Frontend: Angular 19, TypeScript 5+
+- Comunicação: REST APIs, JSON
+
+## Princípios
+- Código e nomenclatura em português
+- PascalCase: métodos, propriedades e atributos públicos
+- camelCase: atributos privados
+- UPPER_CASE: constantes
+- Preferir linha única até ~140 caracteres
+- Em blocos de uma linha (if/else, for, while), omitir chaves
+- Collections: nunca retornar nulo — retornar coleção vazia
+- Sem comentários no código
+- Não atualizar README.md com toda modificação
+- Não instalar bibliotecas sem solicitação explícita (avise se for a melhor recomendação)
+
+## Monorepo
+- C# é a fonte da verdade para contratos/DTOs
+- Ao alterar entidade em `backend/CacaMantos.Admin.Core/Dominio/Entidades`, alinhar `frontend/src/app/models` e `frontend/src/app/services`

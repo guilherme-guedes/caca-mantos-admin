@@ -8,62 +8,37 @@ namespace CacaMantos.Admin.API.ArchTests
 {
     public class ModulosTest
     {
-        private static readonly Architecture Architecture = new ArchLoader().LoadAssemblies(typeof(Program).Assembly).Build();
-
-        [Fact]
-        public void Controladores_NaoPodemChamar_Repositorios()
-        {
-            var rule = Classes()
-                .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Presentation.Controllers")
-                .Should()
-                .NotDependOnAny(Classes()
-                    .That()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Infra.Data"));
-
-            rule.Check(Architecture);
-        }
+        private static readonly Architecture Architecture = new ArchLoader()
+            .LoadAssemblies(typeof(Program).Assembly, typeof(Loja).Assembly)
+            .Build();
 
         [Fact]
         public void Entidades_DevemSerIndependentes()
         {
             var rule = Classes()
                 .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Domain.Entities")
+                .ResideInNamespace("CacaMantos.Admin.Core.Dominio.Entidades")
                 .Should()
                 .OnlyDependOn(Classes()
                     .That()
                     .ResideInNamespaceMatching("System.*")
                     .Or()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Common.*")
-                    .Or()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Domain.*"));
+                    .ResideInNamespaceMatching("CacaMantos.Admin.Core.Dominio.*"));
 
             rule.Check(Architecture);
         }
 
         [Fact]
-        public void Controladores_DevemDependerSomenteDe_Aplicacao()
+        public void Features_NaoPodemChamar_Middlewares()
         {
             var rule = Classes()
                 .That()
-                .ResideInNamespace("CacaMantos.Admin.API.Presentation.Controllers")
+                .ResideInNamespaceMatching("CacaMantos.Admin.API.Features.*")
                 .Should()
-                .OnlyDependOn(Classes()
+                .NotDependOnAny(Classes()
                     .That()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Application")
-                    .Or()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Presentation")
-                    .Or()
-                    .ResideInNamespaceMatching("System")
-                    .Or()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Common")
-                    .Or()
-                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Domain.Entities")
-                    .Or()
-                    .ResideInNamespaceMatching("Microsoft.AspNetCore")
-                    .Or()
-                    .ResideInNamespaceMatching("Microsoft.Extensions"));
+                    .ResideInNamespaceMatching("CacaMantos.Admin.API.Middlewares.*"))
+                .WithoutRequiringPositiveResults();
 
             rule.Check(Architecture);
         }
