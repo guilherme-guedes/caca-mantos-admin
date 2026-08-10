@@ -1,0 +1,8 @@
+<div class="container">
+  <div class="row justify-content-center mt-8 mb-8">
+    <div class="col-md-10 col-lg-8">
+      <div *ngIf="carregando" class="text-center">Carregando...</div>
+      <app-form-template *ngIf="!carregando && template" titulo="Editar template" [dadosIniciais]="template" [salvando]="salvando" (onSubmited)="salvar($event)"></app-form-template>
+    </div>
+  </div>
+</div>

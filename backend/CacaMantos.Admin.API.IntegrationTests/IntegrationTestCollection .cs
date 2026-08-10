@@ -1,4 +1,4 @@
-﻿namespace CacaMantos.Admin.API.IntegrationTests;
+namespace CacaMantos.Admin.API.IntegrationTests;
 
 [CollectionDefinition("IntegrationTests")]
 public class IntegrationTestCollection : ICollectionFixture<WebApplicationTestFactory>

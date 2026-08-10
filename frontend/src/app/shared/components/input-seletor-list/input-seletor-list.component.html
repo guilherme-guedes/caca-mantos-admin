@@ -1,0 +1,28 @@
+<div class="list-container mb-3">
+  <label class="form-label">{{ label }}</label>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <select class="form-select" [(ngModel)]="tipo" [ngModelOptions]="{standalone: true}">
+        <option *ngFor="let item of tipos" [ngValue]="item.valor">{{ item.nome }}</option>
+      </select>
+    </div>
+    <div class="col-md-5">
+      <input type="text" class="form-control" [(ngModel)]="expressao" [ngModelOptions]="{standalone: true}" placeholder="Expressão">
+    </div>
+    <div class="col-md-2">
+      <input type="number" class="form-control" [(ngModel)]="prioridade" [ngModelOptions]="{standalone: true}" min="1" placeholder="Prioridade">
+    </div>
+    <div class="col-md-2">
+      <button type="button" class="btn btn-outline-primary w-100" (click)="adicionar()" [disabled]="!expressao.trim()">
+        <i class="fas fa-plus"></i>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="seletores.length > 0" class="mt-2">
+    <div *ngFor="let seletor of seletores; let i = index" class="badge bg-light text-dark d-flex align-items-center justify-content-between mb-1 p-2 w-100 border">
+      <span>{{ seletor.tipo }} — {{ seletor.expressao }} ({{ seletor.prioridade }})</span>
+      <button type="button" class="btn-close" (click)="remover(i)" aria-label="Remover"></button>
+    </div>
+  </div>
+</div>

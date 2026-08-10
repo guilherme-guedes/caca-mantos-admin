@@ -6,7 +6,7 @@ namespace CacaMantos.Admin.API.Common.Utils
 {
     public static class StringUtils
     {
-        public static string RemoverAcentos(string trecho)
+        public static string RemoverAcentos(string? trecho)
         {
             if (string.IsNullOrEmpty(trecho))
                 return string.Empty;
@@ -27,16 +27,16 @@ namespace CacaMantos.Admin.API.Common.Utils
             return stringBuilder.ToString().Normalize(NormalizationForm.FormC);
         }
 
-        public static string SanitizarTrechoBusca(string trecho) =>
+        public static string SanitizarTrechoBusca(string? trecho) =>
             ReduzirEspacos(RemoverAcentos(RemoverEspacosInicioFim(trecho)));
 
-        public static string ReduzirEspacos(string termo)
+        public static string ReduzirEspacos(string? termo)
         {
             if (string.IsNullOrEmpty(termo)) return string.Empty;
             return Regex.Replace(termo, @"(\s){2,}", " ");
         }
 
-        public static string RemoverEspacosInicioFim(string termo)
+        public static string RemoverEspacosInicioFim(string? termo)
         {
             if (string.IsNullOrEmpty(termo)) return string.Empty;
             return Regex.Replace(termo, @"^\s+|\s+$", "");

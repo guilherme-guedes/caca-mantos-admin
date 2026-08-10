@@ -1,0 +1,45 @@
+---
+description: Arquitetura e estrutura do projeto frontend
+globs: frontend/**
+alwaysApply: false
+---
+
+# Frontend
+Painel administrativo Angular
+
+## Stack
+Angular 19 · TypeScript 5+ · RxJS · Bootstrap 5
+
+## Arquitetura
+SPA admin CRUD. Components standalone.
+
+## Estrutura de Pastas
+```
+src/app/
+  pages/[modulo]/
+    listagem-*/  nova-*/  edicao-*/
+    components/form-*/
+  models/
+    dto/
+  services/
+    api/       HttpClient / chamadas REST
+    forms/     FormBuilder / FormGroup
+    mappers/   API → model
+    tables/    colunas de tabela dinâmica
+  shared/components/
+  environment/
+```
+
+## Services
+- `api`: apenas HTTP (`HttpClient` + `environment.urlAPI`)
+- `forms`: criação/atualização de `FormGroup`
+- `mappers`: conversão resposta API → models
+- `tables`: definição de colunas (`IColunaTabela`)
+- `providedIn: 'root'`
+
+## Nomenclatura
+- Arquivos: kebab-case (`loja.service.ts`, `listagem-lojas.component.ts`)
+- Classes: PascalCase (`LojaService`, `ListagemLojasComponent`)
+- Módulos de página no plural: `lojas`, `times`
+- Forms reutilizáveis em `pages/[modulo]/components/`
+- Entidades em `models/`; filtros/paginação em `models/dto/`

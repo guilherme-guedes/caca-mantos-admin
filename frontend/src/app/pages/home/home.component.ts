@@ -5,15 +5,16 @@ import { Time } from '../../models/time';
 import { Loja } from '../../models/loja';
 import { Router } from '@angular/router';
 import { CounterComponent } from '../../shared/components/dashboard/counter/counter.component';
-import { LojaTableService } from '../../services/loja-table.service';
-import { TimeService } from '../../services/time.service';
+import { LojaTableService } from '../../services/tables/loja-table.service';
+import { TimeService } from '../../services/api/time.service';
 import { finalize, Subject, takeUntil } from 'rxjs';
-import { TimeMapperService } from '../../services/time-mapper.service';
-import { PaginaMapperService } from '../../services/pagina-mapper.service';
-import { TimeTableService } from '../../services/time-table.service';
-import { LojaService } from '../../services/loja.service';
-import { LojaMapperService } from '../../services/loja-mapper.service';
-import { DashboardService } from '../../services/dashboard.service';
+import { TimeMapperService } from '../../services/mappers/time-mapper.service';
+import { PaginaMapperService } from '../../services/mappers/pagina-mapper.service';
+import { TimeTableService } from '../../services/tables/time-table.service';
+import { LojaService } from '../../services/api/loja.service';
+import { LojaMapperService } from '../../services/mappers/loja-mapper.service';
+import { DashboardService } from '../../services/api/dashboard.service';
+import { AlertaService } from '../../services/alerta.service';
 
 @Component({
   selector: 'home-page',
@@ -39,7 +40,8 @@ export class HomeComponent implements OnInit, OnDestroy {
               private readonly dashboardService: DashboardService,
               private readonly mapperTime: TimeMapperService,
               private readonly mapperLoja: LojaMapperService,
-              private readonly mapperPagina: PaginaMapperService){
+              private readonly mapperPagina: PaginaMapperService,
+              private readonly alerta: AlertaService){
   }
   
   ngOnInit(): void {
@@ -54,9 +56,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         next: (dadosPaginaTimes) => {
           this.times = this.mapperPagina.paraModelos(dadosPaginaTimes, this.mapperTime.paraModelos);
         },
-        error: (error) => {
-          console.log("Erro: " + error);
-        }
+        error: error => this.alerta.exibirErroHttp(error)
       });
   }
 
@@ -68,9 +68,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         next: (dadosPaginaLojas) => {
           this.lojas = this.mapperPagina.paraModelos(dadosPaginaLojas, this.mapperLoja.paraModelos);
         },
-        error: (error) => {
-          console.log("Erro: " + error);
-        }
+        error: error => this.alerta.exibirErroHttp(error)
       });
   }
 
@@ -81,9 +79,7 @@ export class HomeComponent implements OnInit, OnDestroy {
             next: (dadosQuantidadeLojas) => {
               this.quantidadeLojas = dadosQuantidadeLojas as number;
             },
-            error: (error) => {
-              console.log("Erro: " + error);
-            }
+            error: error => this.alerta.exibirErroHttp(error)
           });
   }
 
@@ -94,9 +90,7 @@ export class HomeComponent implements OnInit, OnDestroy {
             next: (dadosQuantidadeTimes) => {
               this.quantidadeTimes = dadosQuantidadeTimes as number;
             },
-            error: (error) => {
-              console.log("Erro: " + error);
-            }
+            error: error => this.alerta.exibirErroHttp(error)
           });
   }
 
@@ -119,10 +113,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
   
   removerTime(time: Time) {
-    if (confirm(`Deseja realmente excluir o time ${time.nome}?`)) {
-      this.times = this.times.filter(t => t.id !== time.id);
-      console.log('Atualizar lista e remover no back');
-    }
+    if (!confirm(`Deseja realmente excluir o time ${time.nome}?`)) return;
+    this.timeService.deletar(time.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.alerta.exibirSucesso(`Time "${time.nome}" excluído com sucesso.`);
+          this.carregarTimes();
+        },
+        error: error => this.alerta.exibirErroHttp(error)
+      });
   }
   adicionarLoja() {
     this.router.navigate(['/lojas/nova-loja']);
@@ -133,10 +133,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
   
   removerLoja(loja: Loja) {
-    if (confirm(`Deseja realmente excluir a loja ${loja.nome}?`)) {
-      this.lojas = this.lojas.filter(t => t.id !== loja.id);
-      console.log('Atualizar lista e remover no back');
-    }
+    if (!confirm(`Deseja realmente excluir a loja ${loja.nome}?`)) return;
+    this.lojaService.deletar(loja.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.alerta.exibirSucesso(`Loja "${loja.nome}" excluída com sucesso.`);
+          this.carregarLojas();
+        },
+        error: error => this.alerta.exibirErroHttp(error)
+      });
   }
     
   ngOnDestroy(): void {

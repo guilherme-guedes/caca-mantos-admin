@@ -1,10 +1,9 @@
-using CacaMantos.Admin.API.Infra.Data;
+using CacaMantos.Admin.Core.Infra;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Immutable;
-using System.Linq;
 
 namespace CacaMantos.Admin.API.IntegrationTests
 {
@@ -12,15 +11,16 @@ namespace CacaMantos.Admin.API.IntegrationTests
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder?.ConfigureServices(services =>
+            ArgumentNullException.ThrowIfNull(builder);
+
+            builder.ConfigureServices(services =>
             {
                 var descriptor = services.Where(d =>
                                             d.ServiceType.FullName?.Contains("ContextoBanco", StringComparison.InvariantCulture) == true ||
-                                            d.ServiceType.FullName.Contains("DbContext", StringComparison.InvariantCulture) == true)
+                                            d.ServiceType.FullName?.Contains("DbContext", StringComparison.InvariantCulture) == true)
                                         .ToImmutableList();
-                if (descriptor != null)
-                    foreach (var d in descriptor)
-                        services.Remove(d);
+                foreach (var d in descriptor)
+                    services.Remove(d);
 
                 services.AddDbContext<ContextoBanco>(options => options.UseInMemoryDatabase("TestDb"));
 
@@ -28,7 +28,6 @@ namespace CacaMantos.Admin.API.IntegrationTests
                 {
                     var db = scope.ServiceProvider.GetRequiredService<ContextoBanco>();
                     db.Database.EnsureCreated();
-
                     Task.WaitAll(InicializarDados(db));
                 }
             });
@@ -36,18 +35,18 @@ namespace CacaMantos.Admin.API.IntegrationTests
             base.ConfigureWebHost(builder);
         }
 
-
         private async Task InicializarDados(ContextoBanco db)
         {
             await InicializarTimes(db);
+            await db.SaveChangesAsync();
             await InicializarLojas(db);
-
             await db.SaveChangesAsync();
         }
 
         private async static Task InicializarTimes(ContextoBanco db)
         {
-            await db.Times.AddRangeAsync(new Infra.Data.Model.TimeModel
+            await db.Times.AddRangeAsync(
+                new Time
                 {
                     Id = Guid.Parse("6e6e5b37-dbc6-4d9c-8a1a-919ad93e978a"),
                     Nome = "Fluminense",
@@ -56,7 +55,7 @@ namespace CacaMantos.Admin.API.IntegrationTests
                     Identificador = "fluminense-rj",
                     NomeBusca = "fluminense"
                 },
-                new Infra.Data.Model.TimeModel
+                new Time
                 {
                     Id = Guid.Parse("0c1d4e1c-e89b-4bf2-a198-5273b30a6fff"),
                     Nome = "Botafogo",
@@ -64,40 +63,33 @@ namespace CacaMantos.Admin.API.IntegrationTests
                     Destaque = false,
                     Identificador = "botafogo-rj",
                     NomeBusca = "botafogo"
-                }
-            );
+                });
         }
 
         private async static Task InicializarLojas(ContextoBanco db)
         {
-            await db.Lojas.AddRangeAsync(new Infra.Data.Model.LojaModel
+            Time fluminense = await db.Times.FirstAsync(t => t.Id == Guid.Parse("6e6e5b37-dbc6-4d9c-8a1a-919ad93e978a"));
+            Time botafogo = await db.Times.FirstAsync(t => t.Id == Guid.Parse("0c1d4e1c-e89b-4bf2-a198-5273b30a6fff"));
+
+            await db.Lojas.AddRangeAsync(
+                new Loja
                 {
                     Id = Guid.Parse("5cf0ddff-8127-44b7-aefd-846314423575"),
                     Nome = "Fut Classics",
-                    Site = "https://futclassics.com.br",
-                    UrlBusca = "https://www.futclassics.com.br/search-results?q=@time&type=products&page=@pagina&perPage=30",
+                    Identificador = "fut-classics",
                     Ativa = false,
                     Parceira = false,
-                    Times = new List<Infra.Data.Model.LojaTimeModel>()
-                    {
-                        new Infra.Data.Model.LojaTimeModel() { IdTime = Guid.Parse("6e6e5b37-dbc6-4d9c-8a1a-919ad93e978a") }
-                    }
+                    Times = [fluminense]
                 },
-                new Infra.Data.Model.LojaModel
+                new Loja
                 {
                     Id = Guid.Parse("ddcd5d2a-bef9-475c-b297-1255c6fd42c1"),
                     Nome = "Memórias do Esporte",
-                    Site = "https://memoriasdoesporteoficial.com.br/",
-                    UrlBusca = "https://memoriasdoesporteoficial.com.br/page/@pagina/?s=@time&post_type=product&type_aws=true",
+                    Identificador = "memorias-do-esporte",
                     Ativa = true,
                     Parceira = true,
-                    Times = new List<Infra.Data.Model.LojaTimeModel>()
-                    {
-                        new Infra.Data.Model.LojaTimeModel() { IdTime = Guid.Parse("6e6e5b37-dbc6-4d9c-8a1a-919ad93e978a") },
-                        new Infra.Data.Model.LojaTimeModel() { IdTime = Guid.Parse("0c1d4e1c-e89b-4bf2-a198-5273b30a6fff") }
-                    }
-                }
-            );
+                    Times = [fluminense, botafogo]
+                });
         }
     }
 }

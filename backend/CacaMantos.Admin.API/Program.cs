@@ -1,23 +1,28 @@
-using System.Globalization;
-
-using CacaMantos.Admin.API.Application.Mapping.ToDomain;
-using CacaMantos.Admin.API.Application.Services;
-using CacaMantos.Admin.API.Domain.IRepositories;
-using CacaMantos.Admin.API.Infra.Data;
-using CacaMantos.Admin.API.Infra.Data.Helper;
-using CacaMantos.Admin.API.Infra.Data.Mapping.Entities;
-using CacaMantos.Admin.API.Infra.Data.Repositories;
-using CacaMantos.Admin.API.Presentation.Middlewares;
-using FastEndpoints;
-using Mapster;
-
-using MapsterMapper;
-
+using CacaMantos.Admin.API.Common.Endpoints;
+using CacaMantos.Admin.API.Features.Dashboard.ObterQuantidadeLojas;
+using CacaMantos.Admin.API.Features.Dashboard.ObterQuantidadeTimes;
+using CacaMantos.Admin.API.Features.Lojas.AtualizarLoja;
+using CacaMantos.Admin.API.Features.Lojas.ConsultarLojas;
+using CacaMantos.Admin.API.Features.Lojas.CriarLoja;
+using CacaMantos.Admin.API.Features.Lojas.DeletarLoja;
+using CacaMantos.Admin.API.Features.Lojas.ObterLoja;
+using CacaMantos.Admin.API.Features.Templates.AtualizarTemplate;
+using CacaMantos.Admin.API.Features.Templates.ConsultarTemplates;
+using CacaMantos.Admin.API.Features.Templates.CriarTemplate;
+using CacaMantos.Admin.API.Features.Templates.DeletarTemplate;
+using CacaMantos.Admin.API.Features.Templates.ObterTemplate;
+using CacaMantos.Admin.API.Features.Times.AtualizarTime;
+using CacaMantos.Admin.API.Features.Times.ConsultarTimes;
+using CacaMantos.Admin.API.Features.Times.CriarTime;
+using CacaMantos.Admin.API.Features.Times.DeletarTime;
+using CacaMantos.Admin.API.Features.Times.ObterTime;
+using CacaMantos.Admin.API.Middlewares;
+using CacaMantos.Admin.Core.Infra;
 using Microsoft.EntityFrameworkCore;
-
+using Npgsql;
 using Prometheus;
-
 using Serilog;
+using Serilog.Events;
 
 namespace CacaMantos.Admin.API
 {
@@ -25,7 +30,7 @@ namespace CacaMantos.Admin.API
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
             AdicionarInputsConfiguracao(args, builder);
 
@@ -34,33 +39,33 @@ namespace CacaMantos.Admin.API
                 ConfigurarLogging(builder);
 
                 RegistrarInfraestrutura(builder);
-                RegistrarAplicacao(builder);
-                RegistrarMappers(builder);
+                RegistrarHandlers(builder);
 
-                builder.Services.AddCors(options =>
-                {
-                    options.AddPolicy(name: "Dev", builder => builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
-                });
+                RegistrarEndpoints(builder);
 
-                builder.Services.AddFastEndpoints();
+                ConfigurarCors(builder);
 
-                var app = builder.Build();
+                WebApplication app = builder.Build();
 
-                if (app.Environment.IsDevelopment())
+                if (DesenvolvimentoOuLocal(app))
                     app.UseCors("Dev");
+                else
+                    app.UseHttpsRedirection();
 
-                //if (!app.Environment.IsDevelopment())
-                app.UseHttpsRedirection();
                 app.UseMiddleware<TracingMiddleware>();
-                app.UseSerilogRequestLogging();
+                app.UseSerilogRequestLogging(options =>
+                {
+                    options.GetLevel = (httpContext, _, exception) =>
+                        exception != null || httpContext.Response.StatusCode >= 500 ? LogEventLevel.Error
+                        : httpContext.Response.StatusCode >= 400 ? LogEventLevel.Warning
+                        : LogEventLevel.Information;
+                });
                 app.UseMiddleware<ErrorHandlingMiddleware>();
 
                 app.UseRouting();
                 app.UseHttpMetrics();
 
-                app.UseFastEndpoints();
-
-
+                app.MapApiEndpoints();
                 app.MapMetrics();
                 app.Run();
             }
@@ -70,52 +75,73 @@ namespace CacaMantos.Admin.API
             }
         }
 
+        private static void RegistrarEndpoints(WebApplicationBuilder builder)
+        {
+            builder.Services.RegisterApiEndpointsFromAssemblyContaining<Program>();
+        }
+
+        private static void ConfigurarCors(WebApplicationBuilder builder)
+        {
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(name: "Dev", policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+            });
+        }
+
+        private static bool DesenvolvimentoOuLocal(WebApplication app) =>
+            app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Local");        
+
         private static void ConfigurarLogging(WebApplicationBuilder builder)
         {
-            Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(builder.Configuration)
-                                                                            .Enrich.FromLogContext()
-                                                                            .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] (CorrId={CorrelationId}, ReqId={RequestId}) {Message:lj}{NewLine}{Exception}", formatProvider: CultureInfo.InvariantCulture)
-                                                                            .CreateLogger();
-                                                                            
+            Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(builder.Configuration)
+                .CreateLogger();
+
             builder.Host.UseSerilog();
         }
 
         private static void AdicionarInputsConfiguracao(string[] args, WebApplicationBuilder builder)
         {
             builder.Configuration
-                            .SetBasePath(builder.Environment.ContentRootPath)
-                            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                            .AddJsonFile($"appsettings.Local.json", optional: true)
-                            .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true)
-                            .AddEnvironmentVariables()
-                            .AddCommandLine(args);
-        }
-
-        private static void RegistrarMappers(WebApplicationBuilder builder)
-        {
-            builder.Services.AddMapster();
-            builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
-            builder.Services.AddScoped<MapsterMapper.IMapper, MapsterMapper.ServiceMapper>();
-        }
-
-        private static void RegistrarAplicacao(WebApplicationBuilder builder)
-        {
-            builder.Services.AddScoped<TimeApplicationService>();
-            builder.Services.AddScoped<LojaApplicationService>();
-            builder.Services.AddScoped<DashboardApplicationService>();
+                .SetBasePath(builder.Environment.ContentRootPath)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddJsonFile("appsettings.Local.json", optional: true)
+                .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true)
+                .AddEnvironmentVariables()
+                .AddCommandLine(args);
         }
 
         private static void RegistrarInfraestrutura(WebApplicationBuilder builder)
         {
-            builder.Services.AddDbContext<ContextoBanco>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("BancoDados")));
+            string? connectionString = builder.Configuration.GetConnectionString("BancoDados");
+            builder.Services.AddDbContext<ContextoBanco>(options => options.UseNpgsql(connectionString));
 
-            builder.Services.AddScoped<IRepositorioUtils, RepositorioUtils>();
-            builder.Services.AddScoped<ILojaRepository, LojaRepository>();
-            builder.Services.AddScoped<ITimeRepository, TimeRepository>();
+            if (!string.IsNullOrWhiteSpace(connectionString))
+                Log.Information("API usando banco {NomeBanco}.", new NpgsqlConnectionStringBuilder(connectionString).Database);
+        }
 
-            new TimeMap().Register(TypeAdapterConfig.GlobalSettings);
-            new LojaMap().Register(TypeAdapterConfig.GlobalSettings);
-            new PesquisaDTOMappings().Register(TypeAdapterConfig.GlobalSettings);
+        private static void RegistrarHandlers(WebApplicationBuilder builder)
+        {
+            builder.Services.AddScoped<ConsultarTimesHandler>();
+            builder.Services.AddScoped<ObterTimeHandler>();
+            builder.Services.AddScoped<CriarTimeHandler>();
+            builder.Services.AddScoped<AtualizarTimeHandler>();
+            builder.Services.AddScoped<DeletarTimeHandler>();
+
+            builder.Services.AddScoped<ConsultarLojasHandler>();
+            builder.Services.AddScoped<ObterLojaHandler>();
+            builder.Services.AddScoped<CriarLojaHandler>();
+            builder.Services.AddScoped<AtualizarLojaHandler>();
+            builder.Services.AddScoped<DeletarLojaHandler>();
+
+            builder.Services.AddScoped<ConsultarTemplatesHandler>();
+            builder.Services.AddScoped<ObterTemplateHandler>();
+            builder.Services.AddScoped<CriarTemplateHandler>();
+            builder.Services.AddScoped<AtualizarTemplateHandler>();
+            builder.Services.AddScoped<DeletarTemplateHandler>();
+
+            builder.Services.AddScoped<ObterQuantidadeLojasHandler>();
+            builder.Services.AddScoped<ObterQuantidadeTimesHandler>();
         }
     }
 }

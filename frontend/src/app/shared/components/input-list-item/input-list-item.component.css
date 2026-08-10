@@ -6,6 +6,22 @@
     margin-top: 0.5rem;
 }
 
+.form-select {
+    background-color: #fff;
+    color: #212529;
+}
+
+.form-select.select-vazio {
+    color: #6c757d;
+}
+
+.form-select:disabled {
+    background-color: #e9ecef;
+    color: #6c757d;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
 .badge {
     font-size: 0.9em;
     padding: 0.5rem 0.75rem;
