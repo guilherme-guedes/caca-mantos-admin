@@ -1,3 +1,4 @@
+using CacaMantos.Admin.Core.Dominio.Entidades;
 using CacaMantos.Admin.Core.Infra;
 using CacaMantos.Admin.Outbox.Consumidor.Aplicacao;
 using CacaMantos.Admin.Outbox.Consumidor.Aplicacao.Cache;
@@ -93,6 +94,15 @@ static void ConfigurarConsumidores(HostApplicationBuilder builder)
     builder.Services.AddScoped<ProcessadorCacheAlteracaoLoja>();
     builder.Services.AddScoped<ProcessadorCacheAlteracaoTemplate>();
     builder.Services.AddScoped<ProcessadorCacheTimes>();
-    builder.Services.AddScoped<ProcessarAlteracaoCacheHandler>();
+    builder.Services.AddScoped<ProcessarAlteracaoCacheHandler>(sp =>
+    {
+        IReadOnlyDictionary<string, IProcessadorCache> processadores = new Dictionary<string, IProcessadorCache>
+        {
+            [OutboxAlteracao.TipoLojaSalva] = sp.GetRequiredService<ProcessadorCacheAlteracaoLoja>(),
+            [OutboxAlteracao.TipoTimeSalvo] = sp.GetRequiredService<ProcessadorCacheTimes>(),
+            [OutboxAlteracao.TipoTemplateSalvo] = sp.GetRequiredService<ProcessadorCacheAlteracaoTemplate>()
+        };
+        return new ProcessarAlteracaoCacheHandler(processadores, sp.GetRequiredService<ILogger<ProcessarAlteracaoCacheHandler>>());
+    });
     builder.Services.AddHostedService<ConsumidorCacheWorker>();
 }

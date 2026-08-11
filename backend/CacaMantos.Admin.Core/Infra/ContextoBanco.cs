@@ -5,11 +5,11 @@ namespace CacaMantos.Admin.Core.Infra
 {
     public sealed class ContextoBanco : DbContext
     {
-        public DbSet<Time> Times { get; set; }
-        public DbSet<Loja> Lojas { get; set; }
-        public DbSet<Template> Templates { get; set; }
-        public DbSet<TemplateLoja> TemplatesLojas { get; set; }
-        public DbSet<OutboxAlteracao> OutboxAlteracoes { get; set; }
+        public DbSet<Time> Times => Set<Time>();
+        public DbSet<Loja> Lojas => Set<Loja>();
+        public DbSet<Template> Templates => Set<Template>();
+        public DbSet<TemplateLoja> TemplatesLojas => Set<TemplateLoja>();
+        public DbSet<OutboxAlteracao> OutboxAlteracoes => Set<OutboxAlteracao>();
 
         public ContextoBanco(DbContextOptions<ContextoBanco> options)
             : base(options)

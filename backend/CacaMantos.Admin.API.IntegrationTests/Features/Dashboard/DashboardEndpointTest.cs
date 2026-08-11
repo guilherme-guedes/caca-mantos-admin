@@ -3,7 +3,8 @@ using Shouldly;
 
 namespace CacaMantos.Admin.API.IntegrationTests.Features.Dashboard
 {
-    public class DashboardEndpointTest : IClassFixture<WebApplicationTestFactory>
+    [Collection("IntegrationTests")]
+    public class DashboardEndpointTest
     {
         private readonly HttpClient _client;
 

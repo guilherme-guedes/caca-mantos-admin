@@ -1,4 +1,7 @@
 using CacaMantos.Admin.API.Common.Endpoints;
+using CacaMantos.Admin.API.Common.Validation;
+using CacaMantos.Admin.API.Features.Lojas;
+using FluentValidation;
 
 namespace CacaMantos.Admin.API.Features.Lojas.AtualizarLoja
 {
@@ -9,8 +12,15 @@ namespace CacaMantos.Admin.API.Features.Lojas.AtualizarLoja
             app.MapPut(RouteConsts.LojaPorId, async (
                 Guid id,
                 AtualizarLojaRequest request,
+                IValidator<AtualizarLojaRequest> validator,
                 AtualizarLojaHandler handler,
-                CancellationToken cancellationToken) => await handler.ExecutarAsync(id, request, cancellationToken));
+                CancellationToken cancellationToken) =>
+            {
+                IResult? falha = await validator.ValidarAsync(request, cancellationToken);
+                if (falha is not null)
+                    return falha;
+                return await handler.ExecutarAsync(id, request, cancellationToken);
+            });
         }
     }
 }

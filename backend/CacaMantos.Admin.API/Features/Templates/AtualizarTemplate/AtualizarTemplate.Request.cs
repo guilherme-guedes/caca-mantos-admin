@@ -1,4 +1,5 @@
 using CacaMantos.Admin.API.Features.Templates;
+
 namespace CacaMantos.Admin.API.Features.Templates.AtualizarTemplate
 {
     public sealed record AtualizarTemplateRequest(

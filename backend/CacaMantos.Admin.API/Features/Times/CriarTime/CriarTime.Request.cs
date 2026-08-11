@@ -1,4 +1,3 @@
-using CacaMantos.Admin.API.Features.Times;
 namespace CacaMantos.Admin.API.Features.Times.CriarTime
 {
     public sealed record CriarTimeRequest(

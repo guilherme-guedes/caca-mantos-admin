@@ -28,4 +28,13 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
+# 4️⃣ Testes de integração (WSL + Docker)
+echo "🏃 Rodando testes de integração (WSL)..."
+WSL_SCRIPT=$(wslpath -u "$(dirname "$0")/integration-tests-wsl.sh")
+wsl -e bash -lc "sed -i 's/\r$//' '$WSL_SCRIPT' && bash '$WSL_SCRIPT'"
+if [ $? -ne 0 ]; then
+  echo "❌ Testes de integração falharam."
+  exit 1
+fi
+
 echo "✅ Push aprovado."

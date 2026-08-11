@@ -23,41 +23,4 @@ namespace CacaMantos.Admin.API.Features.Lojas
         bool Ativa,
         ReadOnlyCollection<TimeResumidoDTO> Times,
         ReadOnlyCollection<TemplateLojaResponse> Templates);
-
-    public static class LojaResponseMapping
-    {
-        public static LojaResponse ParaResponse(this Loja loja)
-        {
-            ArgumentNullException.ThrowIfNull(loja);
-
-            ReadOnlyCollection<TimeResumidoDTO> times = (loja.Times ?? [])
-                .Select(t => new TimeResumidoDTO(t.Id.ToString(), t.Identificador))
-                .ToList()
-                .AsReadOnly();
-
-            ReadOnlyCollection<TemplateLojaResponse> templates = (loja.Templates ?? [])
-                .Select(ParaTemplateLojaResponse)
-                .ToList()
-                .AsReadOnly();
-
-            return new LojaResponse(loja.Id.ToString(), loja.Nome, loja.Identificador, loja.Parceira, loja.Ativa, times, templates);
-        }
-
-        public static TemplateLojaResponse ParaTemplateLojaResponse(this TemplateLoja templateLoja)
-        {
-            TemplateResumoDTO? template = templateLoja.Template is null
-                ? null
-                : new TemplateResumoDTO(templateLoja.Template.Id.ToString(), templateLoja.Template.Nome);
-
-            return new TemplateLojaResponse(
-                templateLoja.Id,
-                templateLoja.IdLoja.ToString(),
-                templateLoja.IdTemplate.ToString(),
-                templateLoja.Site,
-                templateLoja.UrlBuscaTime,
-                templateLoja.Ativo,
-                templateLoja.Versao,
-                template);
-        }
-    }
 }

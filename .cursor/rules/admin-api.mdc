@@ -8,20 +8,21 @@ alwaysApply: false
 API para o painel administrativo
 
 ## Stack
-.NET 9 · ASP.NET Core Minimal APIs · EF Core · Serilog · Prometheus · Docker
+.NET 9 · ASP.NET Core Minimal APIs · EF Core · FluentValidation · Serilog · Prometheus · Docker
 
 ## Arquitetura
 Vertical Slice pragmático para admin CRUD.
 
-- Handler = orquestrador do use case (validação + `ContextoBanco` + response)
+- Handler = orquestrador do use case (`ContextoBanco` + response)
 - Entidades em `CacaMantos.Admin.Core`; mapeadas diretamente pelo EF (sem models de infra nem repositórios)
-- Domínio leve: POCOs com get/set + VOs `record`; validação no handler
+- Domínio leve: POCOs com get/set + VOs `record`
+- Validação de request com FluentValidation no endpoint (`IValidator<T>` + `ValidarAsync`)
 
 ## Princípios
 - `internal sealed` + primary constructor para DI
 - `public` apenas para contratos e DTOs (`record`)
 - `IList<T>` em requests; `ReadOnlyCollection<T>` em responses
-- Mapeamento manual via extensions no `*Response.cs` do módulo
+- Mapeamento manual via extensions em `[Entidade].Mappings.cs` do módulo
 - `[FromQuery]` nos DTOs de query (com `[AsParameters]` no endpoint)
 - Tipagem explícita (evitar `var`)
 
@@ -38,15 +39,34 @@ Features/[Modulo]/[UseCase]/
   [UseCase].Handler.cs
   [UseCase].Request.cs
   [UseCase].Response.cs   (só se response for exclusivo do use case)
+  [UseCase].Validator.cs  (validator do use case de escrita)
 Features/[Modulo]/
   RouteConsts.cs
-  [Modulo]Response.cs     (response + mapping compartilhados do módulo)
+  [Entidade].Validacoes.cs (regras iguais entre criação/edição)
+  [Entidade]Response.cs   (somente records/DTOs de response do módulo)
+  [Entidade].Mappings.cs  (extensions ParaEntidade / ParaResponse / ParaResponseDetalhada)
 Common/
 Middlewares/
 ```
 
 Namespace: `CacaMantos.Admin.API.Features.{Modulo}.{UseCase}`  
 Compartilhados do módulo: `CacaMantos.Admin.API.Features.{Modulo}`
+
+## Mapeamento
+- Um arquivo `[Entidade].Mappings.cs` por módulo (`Loja.Mappings.cs`, `Time.Mappings.cs`, `Template.Mappings.cs`)
+- Classe `internal static` com extension methods
+- `[Entidade]Response.cs` guarda somente records/DTOs — sem lógica de conversão
+- `ParaEntidade(this Criar*Request)` — cria entidade a partir do request
+- `ParaEntidade(this Atualizar*Request, Entidade)` — aplica request em entidade existente (update)
+- `ParaResponse(this Entidade)` — entidade → response (lista/consulta sem includes extras)
+- `ParaResponseDetalhada(this IQueryable<Entidade>, Guid id)` — carrega com includes necessários e devolve o response (obter / pós criar-atualizar)
+- Sem AutoMapper nem profiles globais
+
+## Validação
+- FluentValidation; registro manual em `RegistrarValidadores` (`AddScoped<IValidator<T>, TValidator>`)
+- Um validator por use case de escrita (ex: `CriarLoja/CriarLoja.Validator.cs`, `AtualizarLoja/AtualizarLoja.Validator.cs`) tipado no request concreto
+- Regras iguais em criar/atualizar: extensions em `[Entidade].Validacoes.cs` (ex: `RuleFor(x => x.Nome).Nome()`); a classe de validações não referencia requests de use case
+- Endpoint injeta `IValidator<[UseCase]Request>` e valida antes do handler; mensagens via `ErrorResponseDTO`
 
 ## Nomenclatura
 - Módulo no plural: `Lojas`, `Times`, `Templates`
@@ -55,6 +75,7 @@ Compartilhados do módulo: `CacaMantos.Admin.API.Features.{Modulo}`
 
 ## DI
 - Handlers como `Scoped`
+- Validators como `Scoped` (`AddScoped<IValidator<TRequest>, TValidator>`)
 - `RegisterApiEndpointsFromAssemblyContaining` para endpoints
 - `AddDbContext<ContextoBanco>`
 

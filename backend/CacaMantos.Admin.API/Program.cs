@@ -18,6 +18,7 @@ using CacaMantos.Admin.API.Features.Times.DeletarTime;
 using CacaMantos.Admin.API.Features.Times.ObterTime;
 using CacaMantos.Admin.API.Middlewares;
 using CacaMantos.Admin.Core.Infra;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Prometheus;
@@ -40,6 +41,7 @@ namespace CacaMantos.Admin.API
 
                 RegistrarInfraestrutura(builder);
                 RegistrarHandlers(builder);
+                RegistrarValidadores(builder);
 
                 RegistrarEndpoints(builder);
 
@@ -142,6 +144,18 @@ namespace CacaMantos.Admin.API
 
             builder.Services.AddScoped<ObterQuantidadeLojasHandler>();
             builder.Services.AddScoped<ObterQuantidadeTimesHandler>();
+        }
+
+        private static void RegistrarValidadores(WebApplicationBuilder builder)
+        {
+            builder.Services.AddScoped<IValidator<CriarLojaRequest>, CriarLojaValidator>();
+            builder.Services.AddScoped<IValidator<AtualizarLojaRequest>, AtualizarLojaValidator>();
+
+            builder.Services.AddScoped<IValidator<CriarTimeRequest>, CriarTimeValidator>();
+            builder.Services.AddScoped<IValidator<AtualizarTimeRequest>, AtualizarTimeValidator>();
+
+            builder.Services.AddScoped<IValidator<CriarTemplateRequest>, CriarTemplateValidator>();
+            builder.Services.AddScoped<IValidator<AtualizarTemplateRequest>, AtualizarTemplateValidator>();
         }
     }
 }

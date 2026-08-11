@@ -1,35 +1,64 @@
 using CacaMantos.Admin.Core.Infra;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System.Collections.Immutable;
+using Testcontainers.PostgreSql;
 
 namespace CacaMantos.Admin.API.IntegrationTests
 {
-    public class WebApplicationTestFactory : WebApplicationFactory<Program>
+    public class WebApplicationTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
+        private PostgreSqlContainer? postgres;
+        private string? connectionString;
+
+        public async Task InitializeAsync()
+        {
+            postgres = new PostgreSqlBuilder("postgres:16").Build();
+            await postgres.StartAsync();
+            connectionString = postgres.GetConnectionString();
+
+            var options = new DbContextOptionsBuilder<ContextoBanco>()
+                .UseNpgsql(connectionString)
+                .Options;
+            await using var db = new ContextoBanco(options);
+            await db.Database.EnsureCreatedAsync();
+            await InicializarDados(db);
+        }
+
+        async Task IAsyncLifetime.DisposeAsync()
+        {
+            if (postgres is not null)
+            {
+                await postgres.DisposeAsync();
+                postgres = null;
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && postgres is not null)
+            {
+                postgres.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                postgres = null;
+            }
+            base.Dispose(disposing);
+        }
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             ArgumentNullException.ThrowIfNull(builder);
 
-            builder.ConfigureServices(services =>
+            builder.ConfigureTestServices(services =>
             {
-                var descriptor = services.Where(d =>
-                                            d.ServiceType.FullName?.Contains("ContextoBanco", StringComparison.InvariantCulture) == true ||
-                                            d.ServiceType.FullName?.Contains("DbContext", StringComparison.InvariantCulture) == true)
-                                        .ToImmutableList();
-                foreach (var d in descriptor)
-                    services.Remove(d);
+                var descriptors = services
+                    .Where(d => d.ServiceType == typeof(ContextoBanco) || d.ServiceType == typeof(DbContextOptions<ContextoBanco>))
+                    .ToList();
+                foreach (var descriptor in descriptors)
+                    services.Remove(descriptor);
 
-                services.AddDbContext<ContextoBanco>(options => options.UseInMemoryDatabase("TestDb"));
-
-                using (var scope = services.BuildServiceProvider().CreateScope())
-                {
-                    var db = scope.ServiceProvider.GetRequiredService<ContextoBanco>();
-                    db.Database.EnsureCreated();
-                    Task.WaitAll(InicializarDados(db));
-                }
+                services.AddDbContext<ContextoBanco>(options => options.UseNpgsql(connectionString));
             });
 
             base.ConfigureWebHost(builder);

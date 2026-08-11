@@ -1,4 +1,5 @@
 using CacaMantos.Admin.API.Features.Templates;
+
 namespace CacaMantos.Admin.API.Features.Templates.CriarTemplate
 {
     public sealed record CriarTemplateRequest(

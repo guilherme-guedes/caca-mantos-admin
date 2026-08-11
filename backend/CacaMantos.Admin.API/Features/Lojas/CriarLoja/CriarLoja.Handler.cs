@@ -1,7 +1,7 @@
 using CacaMantos.Admin.API.Common.DTO;
 using CacaMantos.Admin.API.Common.Utils;
-using Microsoft.EntityFrameworkCore;
 using CacaMantos.Admin.Core.Infra;
+using Microsoft.EntityFrameworkCore;
 
 namespace CacaMantos.Admin.API.Features.Lojas.CriarLoja
 {
@@ -10,10 +10,6 @@ namespace CacaMantos.Admin.API.Features.Lojas.CriarLoja
         public async Task<IResult> ExecutarAsync(CriarLojaRequest request, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(request);
-
-            string? erro = Validar(request.Nome, request.Identificador, request.Times, request.Templates);
-            if (erro is not null)
-                return Results.BadRequest(new ErrorResponseDTO(StatusCodes.Status400BadRequest, erro));
 
             List<Guid> idsTimes = ParseIds(request.Times);
             List<Time> times = idsTimes.Count == 0
@@ -32,68 +28,14 @@ namespace CacaMantos.Admin.API.Features.Lojas.CriarLoja
             }
 
             Guid id = Guid.NewGuid();
-            Loja loja = new()
-            {
-                Id = id,
-                Nome = request.Nome.Trim(),
-                Identificador = request.Identificador.Trim(),
-                Parceira = request.Parceira,
-                Ativa = request.Ativa,
-                Times = times,
-                Templates = (request.Templates ?? []).Select(t => new TemplateLoja
-                {
-                    IdLoja = id,
-                    IdTemplate = new Guid(t.IdTemplate),
-                    Site = t.Site.Trim(),
-                    UrlBuscaTime = t.UrlBuscaTime.Trim(),
-                    Ativo = t.Ativo,
-                    Versao = t.Versao < 1 ? 1 : t.Versao
-                }).ToList()
-            };
+            Loja loja = request.ParaEntidade(id, times);
 
             await db.Lojas.AddAsync(loja, cancellationToken).ConfigureAwait(false);
             await db.OutboxAlteracoes.AddAsync(OutboxAlteracao.ParaLojaSalva(loja, id), cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            Loja criada = await db.Lojas.AsNoTracking()
-                .Include(l => l.Times)
-                .Include(l => l.Templates).ThenInclude(t => t.Template)
-                .FirstAsync(l => l.Id == id, cancellationToken)
-                .ConfigureAwait(false);
-
-            return Results.Ok(criada.ParaResponse());
-        }
-
-        internal static string? Validar(string nome, string identificador, IList<string>? times, IList<TemplateLojaRequest>? templates)
-        {
-            if (string.IsNullOrWhiteSpace(nome))
-                return "O nome da loja é obrigatório";
-            if (nome.Length > 50)
-                return "O nome da loja deve ter no máximo 50 caracteres";
-            if (string.IsNullOrWhiteSpace(identificador))
-                return "O identificador da loja é obrigatório";
-            if (identificador.Length > 50)
-                return "O identificador da loja deve ter no máximo 50 caracteres";
-
-            foreach (TemplateLojaRequest item in templates ?? [])
-            {
-                if (string.IsNullOrWhiteSpace(item.IdTemplate))
-                    return "O template é obrigatório";
-                if (string.IsNullOrWhiteSpace(item.Site))
-                    return "O site da loja é obrigatório";
-                if (item.Site.Length > 60)
-                    return "O site da loja deve ter no máximo 60 caracteres";
-                if (!UrlUtils.UrlValida(item.Site))
-                    return "O site da loja é inválido";
-                if (string.IsNullOrWhiteSpace(item.UrlBuscaTime))
-                    return "A URL de busca da loja é obrigatória";
-                if (item.UrlBuscaTime.Length > 130)
-                    return "A URL de busca da loja deve ter no máximo 130 caracteres";
-                if (!UrlUtils.UrlValida(item.UrlBuscaTime))
-                    return "A URL de busca da loja é inválida";
-            }
-
-            return null;
+            LojaResponse? response = await db.Lojas.ParaResponseDetalhada(id, cancellationToken).ConfigureAwait(false);
+            return Results.Ok(response);
         }
 
         private static List<Guid> ParseIds(IList<string>? ids)

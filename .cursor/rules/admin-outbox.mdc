@@ -42,3 +42,8 @@ Env: `RabbitMq__Publicador__*`, `RabbitMq__ConsumidorCache__*`, `Redis__Connecti
 - URI monolítica no appsettings (usar Host/Port/Usuario/Senha)
 - Misturar conexão de publicador e consumidor
 - Compartilhar classes entre `Produtor` e `Consumidor`
+
+## Testes
+- `CacaMantos.Admin.Outbox.UnitTests`: backoff (`CalcularBackoffSegundos`) e roteamento (`ProcessarAlteracaoCacheHandler`)
+- `InternalsVisibleTo` no `.csproj` do Outbox para expor internals ao projeto de testes
+- `ProcessarAlteracaoCacheHandler` recebe `IReadOnlyDictionary<string, IProcessadorCache>` no ctor; em `Program.cs` (`ConfigurarConsumidores`), factory monta o mapa tipo → implementação concreta + logger

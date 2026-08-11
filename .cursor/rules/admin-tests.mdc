@@ -1,0 +1,44 @@
+---
+description: Convenções de testes unitários e de integração do backend admin
+globs: backend/**/*Tests*/**
+alwaysApply: false
+---
+
+# Testes Admin
+
+## Stack
+xUnit · Shouldly · Moq (quando precisar de mock)
+
+## Projetos
+| Projeto | Escopo |
+|---------|--------|
+| `CacaMantos.Admin.API.UnitTests` | Validators, factories Core, utils |
+| `CacaMantos.Admin.Outbox.UnitTests` | Backoff, roteamento cache |
+| `CacaMantos.Admin.API.ArchTests` | Regras de arquitetura |
+| `CacaMantos.Admin.API.IntegrationTests` | HTTP + infra real/mock |
+
+Sem referência cruzada API ↔ Outbox nos unit tests.
+
+## Convenções
+- Classe: sufixo `Test` (`CriarLojaValidatorTest`)
+- Método: prefixo `Deve_` (`Deve_Rejeitar_Nome_Vazio`)
+- Pastas espelham produção (`Features/Lojas/`, `Produtor/Aplicacao/`)
+- `[Fact]` / `[Theory]`; asserts com Shouldly
+
+## Validators (API.UnitTests)
+- Instanciar validator do use case (`new CriarLojaValidator()`)
+- Fixture: request concreto do use case (`Criar*Request` / `Atualizar*Request`)
+- Chamar `Validate(request)` (síncrono)
+- Cascade `Stop`: assertar `Errors[0].ErrorMessage` na falha; `IsValid` no feliz
+- Sem `FluentValidation.TestHelper`
+
+## Outbox (Outbox.UnitTests)
+- Sem Rabbit, Redis ou Postgres
+- `InternalsVisibleTo` no `.csproj` de produção
+- Router: mocks de `IProcessadorCache` + `NullLogger`
+- Backoff: testar `CalcularBackoffSegundos` diretamente
+
+## Proibido
+- Testes de integração disfarçados de unit (DbContext real, filas reais)
+- Referência de API.UnitTests → Outbox ou vice-versa
+- Pacotes de teste não usados no repositório

@@ -44,7 +44,7 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
-/Properties
+*/Properties/
 
 backend/appsettings.Local.json
 CacaMantos.Admin.Outbox/appsettings.Local.json

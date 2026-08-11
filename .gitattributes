@@ -2,3 +2,4 @@ backend/** linguist-language=C#
 **/*.config.js linguist-detectable=false
 **/package*.json linguist-detectable=false
 **/*.ts linguist-detectable=false
+.husky/*.sh text eol=lf

@@ -21,4 +21,10 @@
     <Folder Include="Consumidor\Aplicacao\Scrapper\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="CacaMantos.Admin.Outbox.UnitTests" />
+    <InternalsVisibleTo Include="CacaMantos.Admin.Outbox.ArchTests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
 </Project>

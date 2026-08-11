@@ -62,6 +62,6 @@ namespace CacaMantos.Admin.Outbox.Produtor.Aplicacao
                 logger.LogInformation("Publicadas {Quantidade} alterações no outbox.", publicadas);
         }
 
-        private static int CalcularBackoffSegundos(int tentativas) => Math.Min(300, (int)Math.Pow(2, tentativas) * 5);
+        internal static int CalcularBackoffSegundos(int tentativas) => Math.Min(300, (int)Math.Pow(2, tentativas) * 5);
     }
 }
