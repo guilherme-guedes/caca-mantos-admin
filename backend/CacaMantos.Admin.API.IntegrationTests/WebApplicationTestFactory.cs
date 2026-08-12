@@ -70,6 +70,8 @@ namespace CacaMantos.Admin.API.IntegrationTests
             await db.SaveChangesAsync();
             await InicializarLojas(db);
             await db.SaveChangesAsync();
+            await InicializarTemplates(db);
+            await db.SaveChangesAsync();
         }
 
         private async static Task InicializarTimes(ContextoBanco db)
@@ -119,6 +121,15 @@ namespace CacaMantos.Admin.API.IntegrationTests
                     Parceira = true,
                     Times = [fluminense, botafogo]
                 });
+        }
+
+        private async static Task InicializarTemplates(ContextoBanco db)
+        {
+            await db.Templates.AddAsync(new Template
+            {
+                Id = Guid.Parse("7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d"),
+                Nome = "Template Padrão"
+            });
         }
     }
 }

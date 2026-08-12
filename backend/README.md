@@ -1,18 +1,33 @@
 # Backend
-API para o painel administrativo do Caça Mantos
 
-## Negócio
-- Retorno de consulta de time com homonimos preenchidos e pai <<
-- Endpoint para listar times elegíveis para serem homônimos (não principais e não homônimos de outro);
+Solução `backend.sln` (.NET 9): API, Core, Outbox e testes.
 
-## Geral
-- Reestruturar (corrigir analyser e exceções editorconfig + noWarn (csproj) e directory.build)
-- Migrar banco mongo dev para cloud (mesmo server prod ? ver outro usuario) <<
+| Projeto | Papel |
+|---------|--------|
+| `CacaMantos.Admin.API` | REST do painel |
+| `CacaMantos.Admin.Core` | Domínio + EF |
+| `CacaMantos.Admin.Outbox` | Publicador outbox + consumidor cache |
+| `*Tests` | Unit / arch / integration |
 
-- middleware para log, cache e validação
-- CI (Github actions)
-- Configurar / atualizar start e deploy (projeto infra) considerando postgres e mongo
-- Testes e2e
-- Analise de codigo (cobertura, badsmells, qtd linhas classe, metodo, etc)
-- Logs (estruturados)
-- Metricas e observabilidade
+Config: [API](CacaMantos.Admin.API/README.md) · [Outbox](CacaMantos.Admin.Outbox/README.md).
+
+## Rodar
+
+```sh
+cd backend
+dotnet restore
+dotnet run --project CacaMantos.Admin.API
+dotnet run --project CacaMantos.Admin.Outbox
+```
+
+API em dev: `http://localhost:5030`. Docker da API: porta `7005` (`ASPNETCORE_URLS`). Conexões e secrets via configuração do ambiente.
+
+## Testes
+
+```sh
+dotnet test ./CacaMantos.Admin.API.UnitTests
+dotnet test ./CacaMantos.Admin.Outbox.UnitTests
+dotnet test ./CacaMantos.Admin.API.IntegrationTests
+```
+
+Integração usa Testcontainers (Docker). No push, roda via WSL.

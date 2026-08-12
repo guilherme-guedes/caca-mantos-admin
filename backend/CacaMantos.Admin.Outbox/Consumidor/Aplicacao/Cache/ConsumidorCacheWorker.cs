@@ -9,12 +9,13 @@ namespace CacaMantos.Admin.Outbox.Consumidor.Aplicacao.Cache
 {
     internal sealed class ConsumidorCacheWorker(
         IServiceScopeFactory scopeFactory,
-        IOptions<RabbitMqConsumidorCacheOptions> options,
+        IOptions<RabbitMqConsumidorOptions> options,
         ILogger<ConsumidorCacheWorker> logger) : BackgroundService
     {
         private const string HeaderTentativas = "x-tentativas";
         private const string HeaderTipo = "x-tipo";
-        private readonly RabbitMqConsumidorCacheOptions consumidorOptions = options.Value;
+        private readonly RabbitMqConsumidorOptions consumidorOptions = options.Value;
+        private readonly RabbitMqConsumidorDestinoOptions cacheOptions = options.Value.Cache;
         private IConnection? conexao;
         private IChannel? canalConsumo;
         private IChannel? canalPublicacao;
@@ -31,8 +32,8 @@ namespace CacaMantos.Admin.Outbox.Consumidor.Aplicacao.Cache
             AsyncEventingBasicConsumer consumer = new(canalConsumo);
             consumer.ReceivedAsync += async (_, evento) => await ProcessarMensagemAsync(evento, stoppingToken).ConfigureAwait(false);
 
-            await canalConsumo.BasicConsumeAsync(consumidorOptions.Fila, autoAck: false, consumer, stoppingToken).ConfigureAwait(false);
-            logger.LogInformation("Consumidor cache conectado ao RabbitMQ. Fila {Fila}.", consumidorOptions.Fila);
+            await canalConsumo.BasicConsumeAsync(cacheOptions.Fila, autoAck: false, consumer, stoppingToken).ConfigureAwait(false);
+            logger.LogInformation("Consumidor cache conectado ao RabbitMQ. Fila {Fila}.", cacheOptions.Fila);
 
             await Task.Delay(Timeout.Infinite, stoppingToken).ConfigureAwait(false);
         }
@@ -64,13 +65,13 @@ namespace CacaMantos.Admin.Outbox.Consumidor.Aplicacao.Cache
                     await canalConsumo.BasicAckAsync(evento.DeliveryTag, multiple: false, cancellationToken).ConfigureAwait(false);
 
                     logger.LogWarning(ex, "Mensagem {DeliveryTag} tipo {Tipo} agendada para retry {Tentativa}/{MaxTentativas} em {TtlMs}ms via {RetryExchange} RK {RoutingKeyRetry}.",
-                        evento.DeliveryTag, tipo, proximaTentativa, consumidorOptions.MaxTentativas, ttlMs, consumidorOptions.RetryExchange, consumidorOptions.RoutingKeyRetry);
+                        evento.DeliveryTag, tipo, proximaTentativa, consumidorOptions.MaxTentativas, ttlMs, consumidorOptions.RetryExchange, cacheOptions.RoutingKeyRetry);
 
                     return;
                 }
 
                 logger.LogError(ex, "Mensagem {DeliveryTag} tipo {Tipo} esgotou {MaxTentativas} tentativas. Enviando para DLQ via Nack na fila {Fila}.",
-                    evento.DeliveryTag, tipo, consumidorOptions.MaxTentativas, consumidorOptions.Fila);
+                    evento.DeliveryTag, tipo, consumidorOptions.MaxTentativas, cacheOptions.Fila);
 
                 await canalConsumo.BasicNackAsync(evento.DeliveryTag, multiple: false, requeue: false, cancellationToken).ConfigureAwait(false);
             }
@@ -97,7 +98,7 @@ namespace CacaMantos.Admin.Outbox.Consumidor.Aplicacao.Cache
                 Headers = headers
             };
 
-            await canalPublicacao.BasicPublishAsync(consumidorOptions.RetryExchange, consumidorOptions.RoutingKeyRetry, mandatory: false, basicProperties: propriedades, body: evento.Body, cancellationToken: cancellationToken).ConfigureAwait(false);
+            await canalPublicacao.BasicPublishAsync(consumidorOptions.RetryExchange, cacheOptions.RoutingKeyRetry, mandatory: false, basicProperties: propriedades, body: evento.Body, cancellationToken: cancellationToken).ConfigureAwait(false);
         }
 
         private static int ObterTTLRetry(int tentativa) =>

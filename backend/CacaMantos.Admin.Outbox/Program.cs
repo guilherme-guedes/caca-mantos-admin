@@ -53,7 +53,7 @@ static void ConfigurarParametros(HostApplicationBuilder builder)
     builder.Services.Configure<ConnectionStringsOptions>(builder.Configuration.GetSection(ConnectionStringsOptions.Secao));
     builder.Services.Configure<OutboxOptions>(builder.Configuration.GetSection(OutboxOptions.Secao));
     builder.Services.Configure<RabbitMqPublicadorOptions>(builder.Configuration.GetSection(RabbitMqPublicadorOptions.Secao));
-    builder.Services.Configure<RabbitMqConsumidorCacheOptions>(builder.Configuration.GetSection(RabbitMqConsumidorCacheOptions.Secao));
+    builder.Services.Configure<RabbitMqConsumidorOptions>(builder.Configuration.GetSection(RabbitMqConsumidorOptions.Secao));
     builder.Services.Configure<RedisOptions>(builder.Configuration.GetSection(RedisOptions.Secao));
 }
 

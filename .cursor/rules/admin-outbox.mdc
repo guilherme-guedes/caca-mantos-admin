@@ -24,16 +24,15 @@ Cada lado tem sua própria estrutura (`Aplicacao/`, `Config/`, `Infra/`, `Worker
 - Segredos, conexões e topologia RabbitMQ só em `appsettings.Local.json` / env / secrets (não no `appsettings.json`)
 - `ConnectionStrings`, `Outbox` — Produtor
 - `RabbitMq:Publicador` — conexão + `Exchange` + `Dlx`
-- `RabbitMq:ConsumidorCache` — conexão + `Fila` + `RetryExchange` + `RoutingKeyRetry` + `MaxTentativas`
-- Novos consumidores: seção própria `RabbitMq:Consumidor{Nome}` + options + worker
+- `RabbitMq:Consumidor` — conexão compartilhada + `RetryExchange` + `MaxTentativas` + destinos `Cache` / `Scrapper` / `Website` (cada um com `Fila` + `RoutingKeyRetry`)
 - `Redis` — Consumidor cache
 
-Env: `RabbitMq__Publicador__*`, `RabbitMq__ConsumidorCache__*`, `Redis__ConnectionString`
+Env: `RabbitMq__Publicador__*`, `RabbitMq__Consumidor__*`, `RabbitMq__Consumidor__Cache__*`, `Redis__ConnectionString`
 
 ## Mensageria
 - Publicador declara só a exchange e a dlx de `RabbitMq:Publicador`
-- Consumidor não declara exchange (sem permissão); consome `RabbitMq:ConsumidorCache:Fila`
-- Retry: publica em `cacamantos.retry` com RK do consumidor; TTL 30s / 60s / 5m; esgotadas → NACK → `cacamantos.dlx`
+- Consumidor não declara exchange (sem permissão); consome `RabbitMq:Consumidor:Cache:Fila` (e demais destinos)
+- Retry: publica em `cacamantos.retry` com RK do destino; TTL 30s / 60s / 5m; esgotadas → NACK → `cacamantos.dlx`
 - Credenciais e topologia nunca no Core
 
 ## Proibido

@@ -1,35 +1,24 @@
 # Admin - Caça Mantos
 
-Projeto para gerenciamento das informações do website Caça Mantos (cacamantos.com.br);
+Projeto para gerenciamento das informações do website Caça Mantos (cacamantos.com.br).
 
-### Monorepo
+!Projeto congelado (Migrado pra outro git provider por questões de infraestrutura e praticidade)!
 
-Neste repositório estão versionadas a aplicação frontend e a backend que dão suporte ao painel admin.
-
-## Tecnologias
-
-- Frontend : Anguar 19
-- Backend : ASP.NET Core 9
- Há no backend análise de código e testes.\
- No commit são executadas verificações de convenção de código;\
- No push são executadas além das verificações anteriores os testes de unidade;
+Monorepo: [`backend/`](backend/README.md) (.NET 9) e [`frontend/`](frontend/README.md) (Angular 19).
 
 ## Setup
 
-### Restaure as ferramentas locais
+```sh
+dotnet tool restore
+dotnet husky install
+```
 
-#### Backend
-   ```sh
-   dotnet tool restore
-   dotnet husky install
-   ```
-Isso instalará o husky e o format que serão utilizados para revisão dos commit's e push's.\
-  
-Caso queira rodar a formatação segundo os analisadores:
-   ```sh
-   dotnet format analyzers
-   ```
+- **pre-commit:** formatação + build do backend  
+- **pre-push:** formatação, build, testes unitários e integração (WSL + Docker)
 
-### ROADMAP
+```sh
+cd backend && dotnet format analyzers
+```
 
-- Worker / Agent (Fila) para replicar os dados alterados do admin nos bancos utilizado pela aplicação principal
+Frontend: `cd frontend && npm install && npm start` — detalhes em [frontend/README.md](frontend/README.md).  
+Backend: [backend/README.md](backend/README.md) · [API](backend/CacaMantos.Admin.API/README.md) · [Outbox](backend/CacaMantos.Admin.Outbox/README.md).
